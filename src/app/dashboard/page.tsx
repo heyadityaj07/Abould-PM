@@ -1,5 +1,9 @@
-import { redirect } from 'next/navigation';
+import PageContainer from '@/components/layout/page-container';
 
-export default async function Dashboard() {
-  redirect('/dashboard/overview');
+export default function Dashboard() {
+  return (
+    <PageContainer pageTitle='Dashboard' pageDescription='Coming Soon'>
+      <div />
+    </PageContainer>
+  );
 }
