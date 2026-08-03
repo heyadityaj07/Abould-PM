@@ -26,6 +26,7 @@ import {
 import { navGroups } from '@/config/nav-config';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { AbouldLogo, AbouldMark } from '@/components/layout/abould-logo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
@@ -42,7 +43,20 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon'>
-      <SidebarHeader />
+      <SidebarHeader className='gap-0'>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size='lg'
+              render={<Link href='/' aria-label='Abould' />}
+              className='data-[state=closed]:justify-center'
+            >
+              <AbouldLogo className='h-7! w-auto! transition-all group-data-[collapsible=icon]:hidden' />
+              <AbouldMark className='size-7! hidden group-data-[collapsible=icon]:block' />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
