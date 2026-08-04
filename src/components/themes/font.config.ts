@@ -31,7 +31,11 @@ const fontMono = Geist_Mono({
 
 const fontGoogleSansFlex = Google_Sans_Flex({
   subsets: ['latin'],
-  variable: '--font-google-sans-flex'
+  variable: '--font-google-sans-flex',
+  // Next's font metrics database has no fallback-override data for this
+  // font yet, which otherwise logs a "Failed to find font override values"
+  // warning on every compile. This just skips that size-adjust calculation.
+  adjustFontFallback: false
 });
 
 const fontSourceCodePro = Source_Code_Pro({
