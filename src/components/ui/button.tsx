@@ -50,6 +50,9 @@ function Button({
     <ButtonPrimitive
       data-slot='button'
       className={cn(buttonVariants({ variant, size, className }))}
+      // See Input's suppressHydrationWarning comment: form-fill extensions
+      // inject attributes into buttons too before React hydrates.
+      suppressHydrationWarning
       {...props}
     />
   );
