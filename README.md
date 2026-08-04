@@ -1,3 +1,7 @@
+<p align='center'>
+  <img src='./public/abould-logo.svg' alt='Abould logo' width='180' />
+</p>
+
 # Abould PM
 
 Abould PM is an internal financial and project management platform for the Abould agency. It centralizes clients, projects, income, expenses, invoices, reports, settings, and authentication in one internal application.
