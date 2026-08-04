@@ -1,0 +1,63 @@
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { clientService } from '@/features/clients/services/client-service';
+import type { ClientFormValues } from '@/features/clients/schemas/client';
+import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
+
+export const clientKeys = {
+  all: ['clients'] as const,
+  lists: () => [...clientKeys.all, 'list'] as const,
+  list: (params: ClientsSearchParams) => [...clientKeys.lists(), params] as const,
+  detail: (id: string) => [...clientKeys.all, 'detail', id] as const
+};
+
+export function useClientsQuery(params: ClientsSearchParams) {
+  return useSuspenseQuery({
+    queryKey: clientKeys.list(params),
+    queryFn: () => clientService.list(params)
+  });
+}
+
+export function useClientQuery(id: string) {
+  return useSuspenseQuery({
+    queryKey: clientKeys.detail(id),
+    queryFn: () => clientService.get(id)
+  });
+}
+
+export function useCreateClient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ClientFormValues) => clientService.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: clientKeys.lists() });
+      toast.success('Client created.');
+    },
+    onError: () => toast.error('Unable to create client.')
+  });
+}
+
+export function useUpdateClient(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ClientFormValues) => clientService.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: clientKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: clientKeys.detail(id) });
+      toast.success('Client updated.');
+    },
+    onError: () => toast.error('Unable to update client.')
+  });
+}
+
+export function useArchiveClient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => clientService.archive(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: clientKeys.lists() });
+      toast.success('Client archived.');
+    },
+    onError: () => toast.error('Unable to archive client.')
+  });
+}
