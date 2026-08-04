@@ -19,7 +19,8 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { IconLayoutSidebar } from '@tabler/icons-react';
+import { Kbd } from '@/components/ui/kbd';
+import { Icons } from '@/components/icons';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -245,24 +246,36 @@ function Sidebar({
 }
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { state, isMobile, toggleSidebar } = useSidebar();
+  const isExpanded = state === 'expanded';
+  const label = isExpanded ? 'Collapse sidebar' : 'Expand sidebar';
 
   return (
-    <Button
-      data-sidebar='trigger'
-      data-slot='sidebar-trigger'
-      variant='ghost'
-      size='icon-sm'
-      className={cn(className)}
-      onClick={(event) => {
-        onClick?.(event);
-        toggleSidebar();
-      }}
-      {...props}
-    >
-      <IconLayoutSidebar />
-      <span className='sr-only'>Toggle Sidebar</span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            data-sidebar='trigger'
+            data-slot='sidebar-trigger'
+            variant='ghost'
+            size='icon-sm'
+            className={cn(className)}
+            onClick={(event) => {
+              onClick?.(event);
+              toggleSidebar();
+            }}
+            {...props}
+          />
+        }
+      >
+        {isExpanded ? <Icons.chevronsLeft /> : <Icons.chevronsRight />}
+        <span className='sr-only'>{label}</span>
+      </TooltipTrigger>
+      <TooltipContent side='bottom' hidden={isMobile}>
+        {label}
+        {!isMobile && <Kbd>⌘B</Kbd>}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
