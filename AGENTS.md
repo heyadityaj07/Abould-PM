@@ -1,616 +1,428 @@
-# AGENTS.md - AI Coding Agent Reference
+# AGENTS.md - Abould PM Engineering Handbook
 
-This file provides essential information for AI coding agents working on this project. It contains project-specific details, conventions, and guidelines that complement the README.
-
----
-
-## Project Overview
-
-**Next.js Admin Dashboard Starter** is a production-ready admin dashboard template built with:
-
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript 5.7
-- **Styling**: Tailwind CSS v4
-- **UI Components**: shadcn/ui (New York style)
-- **Charts**: Recharts
-- **Containerization**: Docker (Node.js & Bun Dockerfiles)
-- **Package Manager**: Bun (preferred) or npm
-
-The project follows a feature-based folder structure designed for scalability in SaaS applications, internal tools, and admin panels.
+This document is the single source of truth for how engineers and AI agents contribute to the **Abould PM** repository. It describes the project as it is and as it is meant to be maintained. Follow these rules over any outside convention.
 
 ---
 
-## Technology Stack Details
+## 1. Project Overview
 
-### Core Framework & Runtime
+**Abould PM** is an internal financial management and project management platform built for the **Abould agency**. It is a single-tenant production application used by the agency's own team.
 
-- Next.js 16.0.10 with App Router
-- React 19.2.0
-- TypeScript 5.7.2 with strict mode enabled
+- **What it does**: Manages clients, projects, income, expenses, invoices, and financial reports for Abould.
+- **Who uses it**: Internal Abould staff only. It is not sold, multi-tenant, or public-facing.
+- **Project goals**: Provide a single, reliable place to track the agency's money and work, with auditable financial records and PDF invoicing.
+- **Project scope**: Dashboard, Clients, Projects, Income, Expenses, Invoices, Reports, Settings, and Authentication. Everything else is out of scope unless explicitly requested.
 
-### Styling & UI
+### Modules
 
-- Tailwind CSS v4 (using `@import 'tailwindcss'` syntax)
-- PostCSS with `@tailwindcss/postcss` plugin
-- shadcn/ui component library (Radix UI primitives)
-- CSS custom properties for theming (OKLCH color format)
+| Module       | Purpose                                                        |
+| ------------ | -------------------------------------------------------------- |
+| Dashboard    | At-a-glance operational and financial summary                  |
+| Clients      | Client records and contact data                                |
+| Projects     | Agency projects linked to clients                              |
+| Income       | Money received, tracked against projects                       |
+| Expenses     | Money spent, tracked against projects                          |
+| Invoices     | Invoice lifecycle and PDF generation                           |
+| Reports      | Financial reporting and analytics                              |
+| Settings     | Application configuration (currency, tax, defaults, etc.)      |
+| Auth         | Sign-in, session, and role management via Firebase Auth        |
 
-### State Management
+### Current status
 
-- Nuqs for URL search params state management
-- TanStack Form + Zod for form handling (via `useAppForm` hook)
-
-### Data Fetching & Caching
-
-- TanStack React Query for data fetching, caching, and mutations
-- Server-side prefetching with `HydrationBoundary` + `dehydrate`
-- Client-side `useQuery` + nuqs `shallow: true` for tables (no RSC round-trips on pagination/filter)
-- `useMutation` + `invalidateQueries` for form submissions
-- Query client singleton in `src/lib/query-client.ts`
-
-### Data & APIs
-
-- TanStack Table for data tables
-- TanStack React Query for data fetching and mutations
-- Recharts for analytics/charts
-- Service layer per feature (`api/types.ts` → `api/service.ts` → `api/queries.ts`)
-- Route handlers at `src/app/api/` (for Route Handler or BFF patterns)
-- Mock data in `src/constants/mock-api*.ts` (default, swap via service layer)
-- API client utility in `src/lib/api-client.ts` (for fetch-based patterns)
-
-### Development Tools
-
-- ESLint 8.x with Next.js core-web-vitals config
-- Prettier 3.x with prettier-plugin-tailwindcss
-- Husky for git hooks
-- lint-staged for pre-commit formatting
+The repository currently contains the application shell: routing, sidebar, shared UI infrastructure, and the feature skeleton. Feature directories (`features/<name>/{components,hooks,schemas,services,types}`) and the backend boundaries (`repositories/`, `services/`, `firebase/`, `query/`) are scaffolded. Firebase connectivity is implemented incrementally through the architecture in Section 3; business modules are introduced one at a time.
 
 ---
 
-## Project Structure
+## 2. Technology Stack
 
-```
-/src
-├── app/                    # Next.js App Router
-│   ├── dashboard/         # Dashboard routes
-│   │   ├── overview/      # Parallel routes (@area_stats, @bar_stats, etc.)
-│   │   ├── product/       # Product management pages
-│   ├── api/               # API routes (if any)
-│   ├── layout.tsx         # Root layout with providers
-│   ├── page.tsx           # Landing page
-│   ├── global-error.tsx   # Global error boundary
-│   └── not-found.tsx      # 404 page
-│
-├── components/
-│   ├── ui/                # shadcn/ui components (50+ components)
-│   ├── layout/            # Layout components (sidebar, header, etc.)
-│   ├── forms/             # Form field wrappers
-│   ├── themes/            # Theme system components
-│   ├── kbar/              # Command+K search bar
-│   ├── icons.tsx          # Icon registry
-│   └── ...
-│
-├── features/              # Feature-based modules
-│   ├── overview/          # Dashboard analytics
-│   ├── products/          # Product management (React Query + nuqs)
-│   │   ├── api/
-│   │   │   ├── types.ts   # Type contract (response shapes, filters, payloads)
-│   │   │   ├── service.ts # Data access layer (swap for your backend)
-│   │   │   └── queries.ts # React Query options + key factories
-│   │   ├── components/    # Listing, form, table components
-│   │   ├── schemas/       # Zod schemas
-│   │   └── constants/     # Filter options
-│   ├── users/             # User management (React Query + nuqs)
-│   │   ├── api/           # Same pattern: types.ts → service.ts → queries.ts
-│   │   └── components/    # Listing, table components
-│
-├── config/                # Configuration files
-│   ├── nav-config.ts      # Navigation with RBAC
-│   └── ...
-│
-├── hooks/                 # Custom React hooks
-│   ├── use-nav.ts         # RBAC navigation filtering
-│   ├── use-data-table.ts  # Data table state
-│   └── ...
-│
-├── lib/                   # Utility functions
-│   ├── utils.ts           # cn() and formatters
-│   ├── searchparams.ts    # Search param utilities
-│   └── ...
-│
-├── types/                 # TypeScript type definitions
-│   └── index.ts           # Core types (NavItem, etc.)
-│
-└── styles/                # Global styles
-    ├── globals.css        # Tailwind imports + view transitions
-    ├── theme.css          # Theme imports
-    └── themes/            # Individual theme files
+Only the technologies below are used. Do not introduce frameworks or libraries outside this set without explicit approval.
 
-/docs                      # Documentation
-│   └── themes.md          # Theme customization guide
+### Frontend
 
-/scripts                   # Dev tooling
-    ├── cleanup.js         # Feature removal, run via `bun run cleanup` (templates in cleanup-templates/, typechecked)
-    └── cleanup-templates/ # Replacement files cleanup.js copies into the repo
+- **Next.js 16** (App Router, Server Components by default)
+- **React 19**
+- **TypeScript** (strict mode)
+- **Tailwind CSS v4**
+- **shadcn/ui** (New York style, Radix/base-ui primitives)
+- **TanStack Query** — data fetching, caching, mutations
+- **TanStack Table** — data tables
+- **TanStack Form** — forms
+- **Recharts** — charts
+- **Zod** — schema validation (shared between UI and data contracts)
+- **nuqs** — URL search-param state
 
-Dockerfile                 # Node.js production Dockerfile
-Dockerfile.bun             # Bun production Dockerfile
-.dockerignore              # Docker build exclusions
-```
+### Backend
 
----
+- **Firebase Auth** — authentication
+- **Firestore** — primary data store (simple CRUD)
+- **Cloud Functions** — trusted business logic, financial operations
+- **Cloud Storage** — files (invoice PDFs, attachments)
 
-## Build & Development Commands
+### Tooling
+
+- **Bun** — package manager and scripts
+- **oxlint** — linting
+- **oxfmt** — formatting
+- **Husky + lint-staged** — git hooks
+
+### Command reference
 
 ```bash
-# Install dependencies
-bun install
-
-# Development server
-bun run dev          # Starts at http://localhost:3000
-
-# Build for production
-bun run build
-
-# Start production server
-bun run start
-
-# Linting
-bun run lint         # Run ESLint
-bun run lint:fix     # Fix ESLint issues and format
-bun run lint:strict  # Zero warnings tolerance
-
-# Formatting
-bun run format       # Format with Prettier
-bun run format:check # Check formatting
-
-# Git hooks
-bun run prepare      # Install Husky hooks
+bun install          # install dependencies
+bun run dev          # development server (http://localhost:3000)
+bun run build        # production build
+bun run lint         # lint (oxlint)
+bunx tsc --noEmit    # typecheck
+bun run format       # format (oxfmt)
 ```
 
 ---
 
-## Environment Configuration
+## 3. Architecture
 
-Copy `env.example.txt` to `.env.local` and configure:
+Abould PM uses a strict layered architecture. Every piece of data flows through the same path:
 
-## Code Style Guidelines
+```
+Page
+  ↓
+Feature Component
+  ↓
+TanStack Query Hook
+  ↓
+Service Layer
+  ↓
+Repository Layer
+  ↓
+Firestore / Cloud Function
+```
 
-### TypeScript
+### Layer responsibilities
 
-- Strict mode enabled
-- Use explicit return types for public functions
-- Prefer interface over type for object definitions
-- Use `@/*` alias for imports from src
+- **Page** (`src/app/**`): Composes features into a route. Renders the feature component. Never contains business logic or data access.
+- **Feature Component** (`features/<name>/components`): UI for a module. Reads and writes data only through TanStack Query hooks. Never touches Firebase.
+- **TanStack Query Hook** (`features/<name>/hooks` or `hooks/`): Owns query keys, fetches, and mutations. The only place components interact with services.
+- **Service Layer** (`services/` or `features/<name>/services`): Orchestrates business workflows. Coordinates repositories and calls Cloud Functions. Contains no direct Firebase access beyond calling the repository or function.
+- **Repository Layer** (`repositories/`): The **only** layer allowed to communicate with Firebase (Firestore, Auth, Storage). Each repository wraps one collection or backend concern.
+- **Firestore / Cloud Function**: Storage and trusted business logic respectively (see Section 7).
 
-### Formatting (Prettier)
+### The rules in one line
 
-```json
-{
-  "singleQuote": true,
-  "jsxSingleQuote": true,
-  "semi": true,
-  "trailingComma": "none",
-  "tabWidth": 2,
-  "arrowParens": "always"
+**Pages and components never access Firebase. Repositories are the only layer that communicates with Firebase. Services orchestrate workflows. Cloud Functions own business logic. Firestore stores data.**
+
+---
+
+## 4. Folder Structure
+
+```text
+src/
+├── app/                  # App Router: routes, layouts, pages (thin shells only)
+│   └── dashboard/
+│       ├── clients/
+│       ├── projects/
+│       ├── income/
+│       ├── expenses/
+│       ├── invoices/
+│       ├── reports/
+│       └── settings/
+├── components/           # Shared UI: layout, ui, forms, themes, kbar, icons
+├── config/               # Navigation and application configuration
+├── constants/            # Shared domain constants
+├── features/             # Domain modules (see Section 9)
+│   ├── auth/
+│   ├── clients/
+│   ├── projects/
+│   ├── income/
+│   ├── expenses/
+│   ├── invoices/
+│   ├── reports/
+│   ├── settings/
+│   └── dashboard/
+├── firebase/             # Firebase client/server initialization only
+├── hooks/                # Shared, generic React hooks
+├── lib/                  # Framework utilities (query-client, utils, format)
+├── query/                # Shared query key factories and query options
+├── repositories/         # Firebase persistence boundary (see Section 6)
+├── services/             # Cross-cutting orchestration / business workflows
+├── styles/               # Global styles and themes
+├── types/                # Shared TypeScript types
+└── utils/                # Shared, non-UI, framework-agnostic helpers
+```
+
+### Folder purposes
+
+| Folder          | Purpose                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `features/`     | One folder per module. Feature-local code lives here, not in globals.     |
+| `repositories/` | Persistence boundary. The only place Firebase SDK calls are allowed.      |
+| `services/`     | Application orchestration: repositories + Cloud Functions + domain rules. |
+| `firebase/`     | Firebase app initialization (admin vs client), never business logic.      |
+| `components/`   | Shared, cross-feature UI. Feature-specific UI lives in the feature.       |
+| `hooks/`        | Generic reusable hooks. Feature hooks live in the feature.                |
+| `lib/`          | Framework-coupled utilities (query client, cn, formatters).               |
+| `config/`       | Static configuration such as the navigation model.                        |
+| `types/`        | Types shared across features. Feature types live in the feature.          |
+| `utils/`        | Pure, framework-free helpers.                                             |
+
+---
+
+## 5. Engineering Principles
+
+Non-negotiable architectural rules:
+
+- **Never access Firebase directly from Pages.**
+- **Never access Firebase directly from Components.**
+- **Repositories own persistence.** All reads and writes to Firestore, Auth, and Storage go through a repository.
+- **Services own orchestration.** Services sequence repository calls and Cloud Function calls into workflows.
+- **Cloud Functions own business logic.** Financial calculations, PDF generation, and audit events run server-side.
+- **Firestore stores data.** It does not compute. Derived values are never computed in the client.
+- **Prefer composition over duplication.** Build behavior by composing existing pieces.
+- **Prefer adapting existing abstractions over rewriting.** If a pattern exists, extend it rather than replacing it.
+- **Feature-local by default.** Code for one module lives in that feature; promote to shared only when used by multiple features.
+- **No mock layers.** Production workflows talk to real Firebase. Mock APIs are never introduced implicitly.
+
+---
+
+## 6. Firebase Guidelines
+
+### Firestore
+
+Used for **all application state that needs simple, reliable persistence** — records, lists, settings.
+
+- Access via a repository (`repositories/*`). Repositories expose typed methods (e.g. `getClients()`, `createClient(data)`).
+- Use Firestore for straightforward CRUD: clients, projects, invoices (metadata), settings.
+- Server SDK (`firebase-admin`) in Cloud Functions and server contexts; client SDK only inside repositories that must run client-side.
+- Firestore security rules enforce that only authenticated internal users can read/write.
+
+Example repository method:
+
+```ts
+// repositories/clients.ts
+export async function createClient(client: NewClient): Promise<Client> {
+  const ref = await getFirestore().collection('clients').add(client);
+  return { id: ref.id, ...client };
 }
 ```
 
-### ESLint Rules
+### Firebase Auth
 
-- `@typescript-eslint/no-unused-vars`: warn
-- `no-console`: warn
-- `react-hooks/exhaustive-deps`: warn
-- `import/no-unresolved`: off (handled by TypeScript)
+Used for **identity only**.
 
-### Component Conventions
+- All access is gated behind Firebase Auth sessions.
+- Route protection happens at the page/layout boundary.
+- User identity is passed to Cloud Functions (via `context.auth`) for authorization and audit logging.
+- Role/permission data lives in Firestore, not in Auth claims, unless a claim is strictly needed.
 
-- Use function declarations for components: `function ComponentName() {}`
-- Props interface named `{ComponentName}Props`
-- shadcn/ui components use `cn()` utility for class merging
-- Server components by default, `'use client'` only when needed
+### Cloud Functions
 
----
+Used for **anything that must be trusted, atomic, or computed** — financial operations, file generation, and anything requiring server-side integrity (see Section 7).
 
-## Theming System
+Example:
 
-The project uses a sophisticated multi-theme system with 10 built-in themes:
-
-- `vercel` (default)
-- `claude`
-- `discord`
-- `supabase`
-- `mono`
-- `notebook`
-- `light-green`
-- `zen`
-- `astro-vista`
-- `whatsapp`
-
-### Theme Files
-
-- CSS files: `src/styles/themes/{theme-name}.css`
-- Theme registry: `src/components/themes/theme.config.ts`
-- Font config: `src/components/themes/font.config.ts`
-- Active theme provider: `src/components/themes/active-theme.tsx`
-
-### Adding a New Theme
-
-1. Create `src/styles/themes/your-theme.css` with `[data-theme='your-theme']` selector
-2. Import in `src/styles/theme.css`
-3. Add to `THEMES` array in `src/components/themes/theme.config.ts`
-4. (Optional) Add fonts in `font.config.ts`
-5. (Optional) Set as default in `theme.config.ts`
-
-See `docs/themes.md` for detailed theming guide.
-
----
-
-## Navigation & RBAC System
-
-### Navigation Configuration
-
-Navigation is organized into groups in `src/config/nav-config.ts`:
-
-```typescript
-import { NavGroup } from '@/types';
-
-export const navGroups: NavGroup[] = [
-  {
-    label: 'Overview',
-    items: [
-      {
-        title: 'Dashboard',
-        url: '/dashboard/overview',
-        icon: 'dashboard',
-        shortcut: ['d', 'd'],
-        items: [],
-        access: { requireOrg: true } // RBAC check
-      }
-    ]
-  }
-];
-```
-
-### Access Control Properties
-
-- `requireOrg: boolean` - Requires active organization
-- `permission: string` - Requires specific permission
-- `role: string` - Requires specific role
-- `plan: string` - Requires specific subscription plan
-- `feature: string` - Requires specific feature
-
-## Data Fetching Patterns
-
-### Service Layer Architecture
-
-Each feature has a three-file API layer:
-
-```
-src/features/<name>/api/
-  types.ts      ← Type contract (response shapes, filters, payloads)
-  service.ts    ← Data access functions (the ONE file to swap for your backend)
-  queries.ts    ← React Query options + query key factories (stable, never changes)
-```
-
-**`service.ts` is the only file you modify when connecting to a real backend.** Queries and components import from it — they never change.
-
-#### Backend Patterns
-
-| Pattern                                            | How to implement                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Server Actions + ORM** (Prisma/Drizzle/Supabase) | Add `'use server'` at top of `service.ts`, call ORM directly                                |
-| **Route Handlers + ORM**                           | `service.ts` calls `/api/` routes via `apiClient`, route handlers call ORM                  |
-| **BFF** (Next.js proxies to Laravel/Go/etc.)       | `service.ts` calls `/api/` routes via `apiClient`, route handlers proxy to external backend |
-| **Direct external API** (frontend-only)            | `service.ts` calls external URL via `fetch()`                                               |
-| **Mock** (default)                                 | `service.ts` calls in-memory fake data stores                                               |
-
-Route handlers at `src/app/api/` are ready for patterns 2 and 3. `src/lib/api-client.ts` provides a typed `fetch` wrapper.
-
-### Query Key Factories
-
-Each feature defines a key factory in `queries.ts` for type-safe, hierarchical cache invalidation:
-
-```tsx
-export const entityKeys = {
-  all: ['entities'] as const,
-  list: (filters: EntityFilters) => [...entityKeys.all, 'list', filters] as const,
-  detail: (id: number) => [...entityKeys.all, 'detail', id] as const
-};
-
-// Usage in queryOptions
-queryKey: entityKeys.list(filters);
-
-// Usage in mutations — invalidate all entity queries
-queryClient.invalidateQueries({ queryKey: entityKeys.all });
-```
-
-### React Query (Default for all new pages)
-
-The project uses TanStack React Query with server-side prefetching and client-side cache management:
-
-1. **Query options** defined in `queries.ts` — shared between server prefetch and client hooks
-2. **Server prefetch** using `void queryClient.prefetchQuery()` + `HydrationBoundary` + `dehydrate` — `void` (fire-and-forget) is the standard TanStack pattern for Next.js App Router
-3. **Client fetch** using `useSuspenseQuery()` — integrates with React Suspense so prefetched data streams in without showing a loading skeleton on first load
-4. **Suspense boundary** wraps the client component — shows a fallback skeleton only on subsequent client-side navigations when cache is empty
-
-```tsx
-// Server component: prefetch + dehydrate
-const queryClient = getQueryClient();
-void queryClient.prefetchQuery(entitiesQueryOptions(filters)); // void, not await
-
-return (
-  <HydrationBoundary state={dehydrate(queryClient)}>
-    <Suspense fallback={<Skeleton />}>
-      <EntityTable />
-    </Suspense>
-  </HydrationBoundary>
-);
-
-// Client component: useSuspenseQuery (not useQuery)
-const { data } = useSuspenseQuery(entitiesQueryOptions(filters));
-```
-
-**Why `void` + `useSuspenseQuery`:**
-
-- `void` fires the prefetch without blocking the server component
-- `useSuspenseQuery` integrates with React Suspense — the pending query streams in via Next.js streaming SSR
-- With `<Suspense fallback={<Skeleton />}>`: skeleton shows immediately while data streams in — this is expected behavior, the skeleton IS the Suspense fallback during streaming
-- Without `<Suspense>` wrapper: no skeleton, but the previous page stays visible until data fully resolves (feels like a slow navigation)
-- Once data is cached (within `staleTime`), subsequent visits are instant — no skeleton
-
-**Why NOT `useQuery`:**
-
-- `useQuery` doesn't integrate with Suspense — returns `isLoading: true` and you must handle loading state manually
-- Hydrated pending queries from `void` prefetch won't prevent the loading state
-- Results in skeleton flash even when data is prefetched
-
-### Mutations
-
-Components import service functions for mutations. Use query key factories for invalidation:
-
-```tsx
-import { createEntity } from '../api/service';
-import { entityKeys } from '../api/queries';
-
-const mutation = useMutation({
-  mutationFn: (data) => createEntity(data),
-  onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: entityKeys.all });
-    toast.success('Created');
-  }
+```ts
+// functions/income.ts
+export const createIncome = onCall(async (request) => {
+  // verify auth, apply business rules, write ledger + audit entry
 });
 ```
 
-### URL State Management
+### Storage
 
-Use `nuqs` for search params state:
+Used for **binary files only** — generated invoice PDFs, uploads, attachments.
 
-- `searchParamsCache` (server) — reads params in server components
-- `useQueryState` (client) — reads/writes params in client components with `shallow: true`
-
-### Data Tables
-
-Tables use TanStack Table with React Query:
-
-- Query options in `features/*/api/queries.ts`
-- Column definitions in `features/*/components/*-tables/columns.tsx`
-- Table component in `src/components/ui/table/data-table.tsx`
-- Column pinning via `initialState.columnPinning` in `useDataTable`
+- Files are written server-side (Cloud Function) whenever possible so paths and metadata stay consistent with Firestore.
+- The Firestore document stores the file's download path/URL; the bytes live in Storage.
+- Never store files in Firestore documents.
 
 ---
 
-## Error Handling & Monitoring
+## 7. Firestore vs Cloud Functions (Permanent Rule)
 
-### Error Boundaries
+This split is an engineering rule, not a suggestion. When choosing where an operation lives:
 
-- Parallel route `error.tsx` files for specific sections
+### Firestore — simple CRUD
+
+Use repositories for direct, low-risk persistence:
+
+- **Create Client**
+- **Update Client**
+- **Read Projects**
+- **Read Settings**
+- **Update Settings**
+- **Read Invoice metadata**
+
+Criteria: single-document or simple list reads/writes, no cross-document integrity requirements, no computation.
+
+### Cloud Functions — trusted business logic
+
+Use Cloud Functions when the operation is financial, derived, atomic, or auditable:
+
+- **Create Income** — validates, writes ledger, applies currency conversion, audits
+- **Create Expense** — same trust requirements as income
+- **Generate Invoice PDF** — computes totals and renders a PDF into Storage
+- **Currency Conversion** — rate fetching and conversion must be server-side
+- **Financial Reports** — aggregation and figures must be computed server-side, never in the client
+- **Audit Logging** — audit events are written by functions, never by clients
+
+Criteria: financial calculations, multi-document transactions, PDF/file generation, aggregation, or anything that must be tamper-proof.
+
+**If an operation touches money, derived financial figures, or files, it is a Cloud Function.**
 
 ---
 
-## Testing Strategy
+## 8. Feature Development Workflow
 
-**Note**: This project does not include a test suite by default. Consider adding:
-
-- **Unit tests**: Vitest or Jest for utilities and hooks
-- **Component tests**: React Testing Library for UI components
-- **E2E tests**: Playwright for critical user flows
-
-Recommended test locations:
+Every feature follows the same order. Do not skip steps.
 
 ```
-/src
-  /__tests__           # Unit tests
-  /features/*/tests    # Feature tests
-/e2e                   # Playwright tests
+Design Firestore model
+  ↓
+Design Zod schema
+  ↓
+Create Repository
+  ↓
+Create Service
+  ↓
+Create TanStack Query hooks
+  ↓
+Create UI
+  ↓
+Integrate page
 ```
 
----
-
-## Deployment
-
-### Vercel (Recommended)
-
-1. Connect repository to Vercel
-2. Add environment variables in dashboard
-3. Deploy
-
-### Environment Variables for Production
-
-Ensure these are set in your deployment platform:
-
-- All `NEXT_PUBLIC_*` variables for client-side access
-
-### Docker
-
-Production-ready Dockerfiles are included:
-
-- `Dockerfile` — Node.js-based
-- `Dockerfile.bun` — Bun-based
-
-Both use `output: 'standalone'` in `next.config.ts`. Pass `NEXT_PUBLIC_*` vars as `--build-arg` at build time, and runtime secrets via `-e` at run time.
-
-### Build Considerations
-
-- Output: `standalone` (optimized for Docker/self-hosting)
+1. **Design Firestore model** — collections, document shapes, indexes, and security rules before any code.
+2. **Design Zod schema** — the single schema contract shared by the form and the data layer.
+3. **Create Repository** — persistence methods for the new data, and only that data.
+4. **Create Service** — orchestrate repository calls and any Cloud Function calls into workflows.
+5. **Create TanStack Query hooks** — query options, query keys, and mutations for the feature.
+6. **Create UI** — components that consume the hooks.
+7. **Integrate page** — assemble the feature into the route under `src/app/dashboard/<name>/`.
 
 ---
 
-## Feature Cleanup System
+## 9. Folder Conventions
 
-A single `scripts/cleanup.js` file handles removal of optional features:
+Every feature is organized identically:
 
-```bash
-# Interactive mode — prompts for each feature
-node scripts/cleanup.js --interactive
-
-# Remove specific features
-node scripts/cleanup.js themes          # Keep one theme, remove rest
-
-# Remove multiple at once
-node scripts/cleanup.js kanban chat notifications
-
-# Preview without changing files
-node scripts/cleanup.js --dry-run kanban
-
-# List all features
-node scripts/cleanup.js --list
+```text
+features/
+  clients/
+    components/     # Feature-specific UI
+    hooks/          # Feature-specific React Query hooks and logic
+    schemas/        # Zod schemas (the data contract)
+    services/       # Feature-specific orchestration
+    types/          # Feature-specific TypeScript types
 ```
 
-**Safety**: Script requires git repository with at least one commit. Use `--force` to skip.
+| Folder        | Purpose                                                                           |
+| ------------- | --------------------------------------------------------------------------------- |
+| `components/` | UI for the module. Consumes feature hooks; never accesses repositories directly.   |
+| `hooks/`      | TanStack Query options, query keys, mutations. The only bridge between UI and data.|
+| `schemas/`    | Zod schemas used by forms and validated by the data layer.                         |
+| `services/`   | Workflow orchestration for the module; may call repositories and Cloud Functions.  |
+| `types/`      | Types specific to the module; shared types go in `src/types`.                      |
 
-Replacement files live in `scripts/cleanup-templates/` as real `.ts`/`.tsx` files typechecked by `tsc` and `next build`, so template rot fails loudly instead of shipping broken code.
-
-After cleanup, delete `scripts/cleanup.js` and `scripts/cleanup-templates/` — the dev server message auto-cleans on next start.
-
----
-
-## Icon System
-
-**All icons come from a single source: `src/components/icons.tsx`.**
-
-The project uses `@tabler/icons-react` as the sole icon package. Every icon is re-exported through a centralized `Icons` object — **never import directly from `@tabler/icons-react` or any other icon package**.
-
-### Usage
-
-```tsx
-import { Icons } from '@/components/icons';
-
-// In JSX
-<Icons.search className='h-4 w-4' />
-<Icons.chevronRight className='h-4 w-4' />
-
-// Passing as a prop
-icon={Icons.check}
-```
-
-### Adding a New Icon
-
-1. Import the tabler icon in `src/components/icons.tsx`
-2. Add a semantic key to the `Icons` object
-3. Use `Icons.yourKey` everywhere — never the raw import
-
-```tsx
-// In src/components/icons.tsx
-import { IconNewIcon } from '@tabler/icons-react';
-
-export const Icons = {
-  // ...existing icons
-  newIcon: IconNewIcon
-};
-```
-
-### Available Icon Categories
-
-| Category        | Example Keys                                                                  |
-| --------------- | ----------------------------------------------------------------------------- |
-| General         | `check`, `close`, `search`, `settings`, `trash`, `spinner`, `info`, `warning` |
-| Navigation      | `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `chevronsUpDown`   |
-| Layout          | `dashboard`, `kanban`, `panelLeft`                                            |
-| User            | `user`, `account`, `profile`, `teams`                                         |
-| Communication   | `chat`, `notification`, `phone`, `video`, `send`                              |
-| Files           | `page`, `post`, `media`, `fileTypePdf`, `fileTypeDoc`                         |
-| Actions         | `add`, `edit`, `upload`, `share`, `login`, `logout`                           |
-| Theme           | `sun`, `moon`, `brightness`, `laptop`, `palette`                              |
-| Text formatting | `bold`, `italic`, `underline`, `text`                                         |
-| Data / Charts   | `trendingUp`, `trendingDown`, `eyeOff`, `adjustments`                         |
-
-### Why This Pattern?
-
-- **Single source of truth** — swap icon packages by editing one file
-- **Semantic naming** — `Icons.trash` is clearer than `IconTrash` scattered across files
-- **Discoverability** — autocomplete on `Icons.` shows every available icon
-- **No direct dependencies** — components never couple to a specific icon package
+Cross-feature concerns (shared query keys, cross-cutting services) live in `query/`, `services/`, and `repositories/` respectively.
 
 ---
 
-## Common Development Tasks
+## 10. React Query Conventions
 
-### Adding a New Feature (End-to-End)
+Conventions only — follow these without reimplementing the mechanics.
 
-1. Create `src/features/<name>/api/types.ts` — response types, filter types, mutation payloads
-2. Create `src/features/<name>/api/service.ts` — data access functions (mock by default)
-3. Create `src/features/<name>/api/queries.ts` — query key factory + `queryOptions`
-4. Create page route: `src/app/dashboard/<name>/page.tsx`
-5. Create feature components in `src/features/<name>/components/`
-6. Add navigation item in `src/config/nav-config.ts`
-7. (Optional) Add route handlers in `src/app/api/<name>/` for REST API patterns
-8. (Optional) Register new icon in `src/components/icons.tsx`
-
-### Adding a New API Route
-
-1. Create: `src/app/api/my-route/route.ts`
-2. Export HTTP method handlers: `GET`, `POST`, etc.
-3. For BFF pattern: proxy requests to your external backend
-
-### Adding a shadcn Component
-
-```bash
-npx shadcn add component-name
-```
-
-### Adding a New Theme
-
-See "Theming System" section above or `docs/themes.md`.
+- **Query keys**: hierarchical key factories per feature. Keys are structured (`all`, `list`, `detail`) so invalidations target the right scope. Do not inline bare string keys.
+- **Server prefetch**: pages/layouts prefetch with the query options and hydrate via `HydrationBoundary` + `dehydrate`. Fire-and-forget prefetch is the standard pattern.
+- **Client fetch**: components use `useSuspenseQuery` so prefetched data streams in via Suspense. Wrap client components in `<Suspense fallback={...}>` for subsequent client-side navigations.
+- **Mutations**: use `useMutation`. On success, invalidate the affected query keys through the key factory — never manually reset caches.
+- **Invalidation**: invalidate the narrowest key that covers the changed data.
+- **Caching**: rely on query options (`staleTime`) for freshness. Do not hand-roll cache management.
+- **Optimistic updates**: allowed for low-risk UI feedback, but **never** for financial values — those are always the server's answer and must not be assumed on the client.
+- **Loading**: handled by Suspense fallbacks. Do not build per-component loading branches for queries.
+- **Error handling**: errors are surfaced through Query error states and toast notifications at the mutation site. Financial failures must not be silently swallowed.
 
 ---
 
-## Troubleshooting
+## 11. Forms & Validation
 
-### Common Issues
-
-**Build fails with Tailwind errors**
-
-- Ensure using Tailwind CSS v4 syntax (`@import 'tailwindcss'`)
-- Check `postcss.config.js` uses `@tailwindcss/postcss`
-
-**Theme not applying**
-
-- Check theme name matches in CSS `[data-theme]` and `theme.config.ts`
-- Verify theme CSS is imported in `theme.css`
+- **TanStack Form** via `useAppForm` is the only form system. Never hand-roll form state with `useState`.
+- **Zod schemas** are the single source of truth: the same schema drives form validation, request payloads, and repository contracts.
+- **Validation flow**: field-level validation from the schema; submit only after schema validation passes; the service layer re-validates before writing.
+- **Shared schemas**: schemas live in `features/<name>/schemas`. Cross-feature schemas live in `query/` or `lib/` only when truly shared.
+- **Field components**: use the field components in `components/forms/fields` (text, select, textarea, switch, radio, checkbox, slider, file-upload). Compose them; do not rebuild field primitives.
+- Stateful logic inside field render props is not allowed — extract stateful pieces into dedicated components.
 
 ---
 
-## External Documentation
+## 12. UI Conventions
 
-- [Next.js App Router](https://nextjs.org/docs/app)
-- [shadcn/ui](https://ui.shadcn.com/docs)
-- [Tailwind CSS v4](https://tailwindcss.com/docs)
-- [TanStack Table](https://tanstack.com/table/latest)
+- **Page headers**: always use `PageContainer` (`pageTitle`, `pageDescription`, `pageHeaderAction`). Never import `<Heading>` directly in pages.
+- **Icons**: all icons come from `@/components/icons` via the `Icons` object. Never import from `@tabler/icons-react` directly. Register new icons in `icons.tsx` before use.
+- **`cn()`**: always use `cn()` for className merging. Never concatenate class strings manually.
+- **Button loading**: use `<Button isLoading={isPending}>`. Form `SubmitButton` handles loading automatically.
+- **Forms**: use the shared form components and field components above.
+- **Server components by default**: pages are server components unless they need browser APIs or React hooks; add `'use client'` only when required.
+- **Data tables**: use TanStack Table with the shared data-table infrastructure and column definitions in feature components.
+- Do not modify files under `src/components/ui/` directly — extend or compose them instead.
 
 ---
 
-## Notes for AI Agents
+## 13. TypeScript & Code Style
 
-1. **Always use `cn()` for className merging** - never concatenate strings manually
-2. **Respect the feature-based structure** - put new feature code in `src/features/`
-3. **Server components by default** - only add `'use client'` when using browser APIs or React hooks
-4. **Type safety first** - avoid `any`, prefer explicit types
-5. **Follow existing patterns** - look at similar components before creating new ones
-6. **Environment variables** - prefix with `NEXT_PUBLIC_` for client-side access
-7. **shadcn components** - don't modify files in `src/components/ui/` directly; extend them instead
-8. **Icons** - NEVER import icons directly from `@tabler/icons-react` or any other icon package. All icons must be registered in `src/components/icons.tsx` and imported as `import { Icons } from '@/components/icons'`. To add a new icon: add the tabler import to `icons.tsx`, add a semantic key to the `Icons` object, then use `Icons.keyName` in your component.
-9. **Page headers** - Always use `PageContainer` props (`pageTitle`, `pageDescription`, `pageHeaderAction`) for page headers. Never import `<Heading>` manually in pages — `PageContainer` handles that internally.
-10. **Forms** - Use TanStack Form via `useAppForm` from `@/components/ui/tanstack-form`. Never use `useState` inside `AppField` render props — extract stateful logic into separate components.
-11. **Button loading** - Use `<Button isLoading={isPending}>` for loading states. Uses CSS Grid overlap trick for zero layout shift. When `isLoading` is not passed, button behaves as default shadcn. `SubmitButton` in forms handles this automatically via form `isSubmitting` state.
-12. **Data layer** - Always go through the service layer: `types.ts` → `service.ts` → `queries.ts`. Components import types from `types.ts`, functions from `service.ts`, query options from `queries.ts`. Never import from `@/constants/mock-api*` directly in components.
+- **Strict mode** is enabled. Avoid `any`; prefer explicit types.
+- **Import alias**: use `@/*` for imports from `src`.
+- **Function components**: use function declarations (`function Component() {}`); props interfaces named `{ComponentName}Props`.
+- **Prefer `interface`** for object definitions.
+- **Explicit return types** on public functions and exported helpers.
+- **Formatting** (oxfmt): single quotes, JSX single quotes, semicolons, no trailing commas, 2-space indentation, `arrowParens: always`.
+- No `console.log` left in committed code; prefer structured logging where needed.
+
+---
+
+## 14. AI Agent Instructions
+
+These instructions take priority over everything else. Before you touch this repository, internalize the following:
+
+- **Never bypass the Repository layer.** No Firebase SDK call from a page, component, or hook. Persistence goes through `repositories/`.
+- **Never calculate financial values in React.** Money, totals, conversions, and report figures are computed by Cloud Functions and read back. The client renders, it does not compute.
+- **Never duplicate Firebase logic.** One repository per concern; reuse it instead of writing a second access path.
+- **Never introduce mock APIs unless explicitly requested.** Production data flows go to real Firebase.
+- **Never create placeholder business logic.** Stubbed `TODO` business rules are not acceptable in financial paths.
+- **Reuse existing abstractions before creating new ones.** If a hook, field component, or query pattern exists, use it.
+- **Prefer feature-local code over global utilities.** Keep code in the feature until a real second consumer exists.
+- **Follow the Section 8 workflow** when building a feature — never start at the UI.
+- **Respect the Firestore vs Cloud Functions rule (Section 7).** Ask before putting financial logic on the client.
+- **Keep commits small and focused.** One concern per commit.
+- **Keep the project compiling after every change.**
+- **Always validate before considering work complete:**
+  1. `bunx tsc --noEmit` — typecheck
+  2. `bun run lint` — lint
+  3. `bun run build` — build
+
+If any of the three fails, the work is not done.
+
+---
+
+## 15. Things Intentionally NOT Used
+
+These technologies are deliberately excluded. Do not reintroduce them:
+
+- **Clerk** — authentication is Firebase Auth.
+- **SaaS organizations / multi-tenancy** — Abould PM is a single internal tenant.
+- **Billing systems** — there is no billing, plan, or subscription concept.
+- **Mock APIs** — no mock data stores or mock service layers.
+- **Generic CRUD generators** — repositories and services are hand-written per domain.
+- **Starter dashboard concepts** (products, user-management, kanban, chat) — do not reintroduce starter modules into the navigation or features.
+
+If you are tempted to add any of the above, it is a sign the solution is copying the starter template instead of serving Abould PM.
+
+---
+
+## Quick Rules Card
+
+- Pages/components → never Firebase.
+- Repositories → only Firebase access, typed methods.
+- Services → orchestration.
+- Cloud Functions → money, files, aggregation, audit.
+- Firestore → simple CRUD.
+- Schemas → single source of truth (Zod).
+- Icons → `Icons` from `@/components/icons`.
+- Validation → `tsc --noEmit`, `lint`, `build`.
