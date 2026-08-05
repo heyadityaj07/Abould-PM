@@ -79,6 +79,22 @@ export async function getClients(params: ClientsSearchParams): Promise<Paginated
   return { data, pageCount };
 }
 
+export interface ClientOption {
+  id: string;
+  companyName: string;
+}
+
+// Lightweight list for dropdowns (e.g. selecting a Client on a Project form).
+// Excludes archived clients — you wouldn't create new work against one.
+export async function getClientOptions(): Promise<ClientOption[]> {
+  const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
+  return snapshot.docs
+    .map(fromSnapshot)
+    .filter((client) => client.status !== 'Archived')
+    .map((client) => ({ id: client.id, companyName: client.companyName }))
+    .toSorted((a, b) => a.companyName.localeCompare(b.companyName));
+}
+
 export async function getClient(id: string): Promise<Client | null> {
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));
   if (!snapshot.exists()) return null;

@@ -2,6 +2,7 @@ import {
   archiveClient,
   createClient,
   getClient,
+  getClientOptions,
   getClients,
   updateClient
 } from '@/repositories/clients';
@@ -10,6 +11,7 @@ import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
 
 export const clientService = {
   list: (params: ClientsSearchParams) => getClients(params),
+  options: getClientOptions,
   get: getClient,
   create: (data: ClientFormValues) => createClient(data),
   update: (id: string, data: ClientFormValues) => updateClient(id, data),
