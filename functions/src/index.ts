@@ -15,3 +15,4 @@ setGlobalOptions({
 });
 
 export { createExpense, archiveExpense } from './expenses';
+export { createIncome, archiveIncome } from './income';
