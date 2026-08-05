@@ -3,6 +3,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Financial writes go through Cloud Functions (Admin SDK, which
+    // bypasses these rules entirely) so they can be validated, computed,
+    // and audited server-side. Clients may still read them directly.
+    match /expenses/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Audit logs are append-only and written only by Cloud Functions.
+    match /auditLogs/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Baseline: any authenticated internal user may read/write.
     // Abould PM has no public signup — accounts are created manually in
     // Firebase Auth, so authentication alone is a meaningful gate.

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { projectService } from '@/features/projects/services/project-service';
 import type { ProjectFormValues, ProjectStatus } from '@/features/projects/schemas/project';
@@ -8,6 +8,7 @@ export const projectKeys = {
   all: ['projects'] as const,
   lists: () => [...projectKeys.all, 'list'] as const,
   list: (params: ProjectsSearchParams) => [...projectKeys.lists(), params] as const,
+  options: (clientId: string) => [...projectKeys.all, 'options', clientId] as const,
   detail: (id: string) => [...projectKeys.all, 'detail', id] as const
 };
 
@@ -15,6 +16,16 @@ export function useProjectsQuery(params: ProjectsSearchParams) {
   return useSuspenseQuery({
     queryKey: projectKeys.list(params),
     queryFn: () => projectService.list(params)
+  });
+}
+
+// Used to populate a Project picker scoped to a Client (e.g. on Expense
+// and Income forms). Disabled until a client is actually selected.
+export function useProjectOptions(clientId: string) {
+  return useQuery({
+    queryKey: projectKeys.options(clientId),
+    queryFn: () => projectService.options(clientId),
+    enabled: Boolean(clientId)
   });
 }
 

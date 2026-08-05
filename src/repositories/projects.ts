@@ -84,6 +84,25 @@ export async function getProjects(params: ProjectsSearchParams): Promise<Paginat
   return { data, pageCount };
 }
 
+export interface ProjectOption {
+  id: string;
+  name: string;
+}
+
+// Lightweight list for dropdowns (e.g. selecting a Project on an Expense
+// or Income form). Filtered to a client since a project always belongs to
+// exactly one client. Excludes archived projects.
+export async function getProjectOptions(clientId: string): Promise<ProjectOption[]> {
+  if (!clientId) return [];
+  await waitForAuthReady();
+  const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
+  return snapshot.docs
+    .map(fromSnapshot)
+    .filter((project) => project.clientId === clientId && project.status !== 'Archived')
+    .map((project) => ({ id: project.id, name: project.name }))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function getProject(id: string): Promise<Project | null> {
   await waitForAuthReady();
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));
