@@ -11,7 +11,7 @@ import {
   type QueryDocumentSnapshot
 } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebase/db';
-import { getFirebaseAuth } from '@/lib/firebase/auth';
+import { waitForAuthReady } from '@/lib/firebase/auth';
 import { getClient } from '@/repositories/clients';
 import type {
   Project,
@@ -48,8 +48,9 @@ function fromSnapshot(snapshot: QueryDocumentSnapshot<DocumentData>): Project {
   };
 }
 
-function requireUid(): string {
-  const uid = getFirebaseAuth().currentUser?.uid;
+async function requireUid(): Promise<string> {
+  const auth = await waitForAuthReady();
+  const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('Not authenticated');
   return uid;
 }
@@ -62,6 +63,7 @@ export interface PaginatedProjects {
 // Fetches the full collection and sorts/paginates in memory — same
 // small-dataset tradeoff as repositories/clients.ts.
 export async function getProjects(params: ProjectsSearchParams): Promise<PaginatedProjects> {
+  await waitForAuthReady();
   const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
   const projects = snapshot.docs.map(fromSnapshot);
 
@@ -83,13 +85,14 @@ export async function getProjects(params: ProjectsSearchParams): Promise<Paginat
 }
 
 export async function getProject(id: string): Promise<Project | null> {
+  await waitForAuthReady();
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));
   if (!snapshot.exists()) return null;
   return fromSnapshot(snapshot as QueryDocumentSnapshot<DocumentData>);
 }
 
 export async function createProject(data: ProjectFormValues): Promise<string> {
-  const uid = requireUid();
+  const uid = await requireUid();
   const client = await getClient(data.clientId);
   if (!client) throw new Error('Selected client no longer exists');
 
@@ -106,7 +109,7 @@ export async function createProject(data: ProjectFormValues): Promise<string> {
 }
 
 export async function updateProject(id: string, data: ProjectFormValues): Promise<void> {
-  const uid = requireUid();
+  const uid = await requireUid();
   const client = await getClient(data.clientId);
   if (!client) throw new Error('Selected client no longer exists');
 
@@ -119,7 +122,7 @@ export async function updateProject(id: string, data: ProjectFormValues): Promis
 }
 
 export async function updateProjectStatus(id: string, status: ProjectStatus): Promise<void> {
-  const uid = requireUid();
+  const uid = await requireUid();
   await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
     status,
     updatedAt: serverTimestamp(),
@@ -128,7 +131,7 @@ export async function updateProjectStatus(id: string, status: ProjectStatus): Pr
 }
 
 export async function archiveProject(id: string): Promise<void> {
-  const uid = requireUid();
+  const uid = await requireUid();
   await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
     status: 'Archived',
     archivedAt: serverTimestamp(),

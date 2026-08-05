@@ -16,6 +16,7 @@ export function ProjectsTable() {
     columns: projectColumns,
     data: data.data,
     pageCount: data.pageCount,
+    getRowId: (row) => row.id,
     initialState: { sorting: searchParams.sort }
   });
 

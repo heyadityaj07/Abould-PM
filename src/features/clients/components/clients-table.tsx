@@ -16,6 +16,7 @@ export function ClientsTable() {
     columns: clientColumns,
     data: data.data,
     pageCount: data.pageCount,
+    getRowId: (row) => row.id,
     initialState: { sorting: searchParams.sort }
   });
 

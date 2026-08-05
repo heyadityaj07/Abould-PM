@@ -11,7 +11,7 @@ import {
   type QueryDocumentSnapshot
 } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebase/db';
-import { getFirebaseAuth } from '@/lib/firebase/auth';
+import { waitForAuthReady } from '@/lib/firebase/auth';
 import type { Client, ClientFormValues } from '@/features/clients/schemas/client';
 import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
 
@@ -43,8 +43,9 @@ function fromSnapshot(snapshot: QueryDocumentSnapshot<DocumentData>): Client {
   };
 }
 
-function requireUid(): string {
-  const uid = getFirebaseAuth().currentUser?.uid;
+async function requireUid(): Promise<string> {
+  const auth = await waitForAuthReady();
+  const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('Not authenticated');
   return uid;
 }
@@ -59,6 +60,7 @@ export interface PaginatedClients {
 // Firestore composite index per sortable column. Revisit with cursor-based
 // pagination if the client list grows into the thousands.
 export async function getClients(params: ClientsSearchParams): Promise<PaginatedClients> {
+  await waitForAuthReady();
   const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
   const clients = snapshot.docs.map(fromSnapshot);
 
@@ -87,6 +89,7 @@ export interface ClientOption {
 // Lightweight list for dropdowns (e.g. selecting a Client on a Project form).
 // Excludes archived clients — you wouldn't create new work against one.
 export async function getClientOptions(): Promise<ClientOption[]> {
+  await waitForAuthReady();
   const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
   return snapshot.docs
     .map(fromSnapshot)
@@ -96,13 +99,14 @@ export async function getClientOptions(): Promise<ClientOption[]> {
 }
 
 export async function getClient(id: string): Promise<Client | null> {
+  await waitForAuthReady();
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));
   if (!snapshot.exists()) return null;
   return fromSnapshot(snapshot as QueryDocumentSnapshot<DocumentData>);
 }
 
 export async function createClient(data: ClientFormValues): Promise<string> {
-  const uid = requireUid();
+  const uid = await requireUid();
   const ref = doc(collection(getFirebaseDb(), COLLECTION));
   await setDoc(ref, {
     ...data,
@@ -115,7 +119,7 @@ export async function createClient(data: ClientFormValues): Promise<string> {
 }
 
 export async function updateClient(id: string, data: ClientFormValues): Promise<void> {
-  const uid = requireUid();
+  const uid = await requireUid();
   await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
     ...data,
     updatedAt: serverTimestamp(),
@@ -124,7 +128,7 @@ export async function updateClient(id: string, data: ClientFormValues): Promise<
 }
 
 export async function archiveClient(id: string): Promise<void> {
-  const uid = requireUid();
+  const uid = await requireUid();
   await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
     status: 'Archived',
     archivedAt: serverTimestamp(),
