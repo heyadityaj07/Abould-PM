@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 // Placeholder until Settings (currency config) is built — see AGENTS.md
 // Section 6, "settings" collection notes.
-const BASE_CURRENCY = 'USD';
+const BASE_CURRENCY = 'INR';
 
 const createIncomeSchema = z.object({
   clientId: z.string().min(1),

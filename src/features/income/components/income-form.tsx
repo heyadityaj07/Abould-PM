@@ -6,6 +6,7 @@ import { useClientOptions } from '@/features/clients/hooks/use-clients';
 import { useProjectOptions } from '@/features/projects/hooks/use-projects';
 import { useRevenueSourceOptions } from '@/features/income/hooks/use-income';
 import { incomeFormSchema, type IncomeFormValues } from '@/features/income/schemas/income';
+import { CURRENCY_OPTIONS } from '@/constants/currencies';
 
 const emptyValues: IncomeFormValues = {
   clientId: '',
@@ -39,6 +40,8 @@ export function IncomeFormFields({ form }: { form: ReturnType<typeof useIncomeFo
   const { data: sourceOptions } = useRevenueSourceOptions();
   const selectedClientId = useStore(form.store, (s) => s.values.clientId);
   const { data: projectOptions } = useProjectOptions(selectedClientId);
+  const selectedCurrency = useStore(form.store, (s) => s.values.originalCurrency);
+  const needsExchangeRate = Boolean(selectedCurrency) && selectedCurrency !== 'INR';
 
   return (
     <form.AppForm>
@@ -77,9 +80,29 @@ export function IncomeFormFields({ form }: { form: ReturnType<typeof useIncomeFo
             label: source.name
           }))}
         />
-        <FormTextField name='originalCurrency' label='Currency' placeholder='USD' required />
+        <FormSelectField
+          name='originalCurrency'
+          label='Currency'
+          required
+          placeholder='Select a currency'
+          options={CURRENCY_OPTIONS}
+          listeners={{
+            onChange: ({ fieldApi }) => {
+              if (fieldApi.state.value === 'INR') {
+                fieldApi.form.setFieldValue('exchangeRate', 1);
+              }
+            }
+          }}
+        />
         <FormTextField name='originalAmount' label='Amount' type='number' required />
-        <FormTextField name='exchangeRate' label='Exchange rate' type='number' required />
+        {needsExchangeRate && (
+          <FormTextField
+            name='exchangeRate'
+            label='Exchange rate (to INR)'
+            type='number'
+            required
+          />
+        )}
         <FormTextField name='taxRate' label='Tax rate (%)' type='number' required />
         <FormTextField name='transactionDate' label='Transaction date' type='date' required />
         <FormTextareaField name='notes' label='Internal notes' />
