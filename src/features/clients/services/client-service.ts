@@ -4,9 +4,10 @@ import {
   getClient,
   getClientOptions,
   getClients,
-  updateClient
+  updateClient,
+  updateClientStatus
 } from '@/repositories/clients';
-import type { ClientFormValues } from '@/features/clients/schemas/client';
+import type { ClientFormValues, ClientStatus } from '@/features/clients/schemas/client';
 import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
 
 export const clientService = {
@@ -15,5 +16,6 @@ export const clientService = {
   get: getClient,
   create: (data: ClientFormValues) => createClient(data),
   update: (id: string, data: ClientFormValues) => updateClient(id, data),
+  updateStatus: (id: string, status: ClientStatus) => updateClientStatus(id, status),
   archive: (id: string) => archiveClient(id)
 };

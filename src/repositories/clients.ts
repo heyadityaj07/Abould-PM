@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebase/db';
 import { waitForAuthReady } from '@/lib/firebase/auth';
-import type { Client, ClientFormValues } from '@/features/clients/schemas/client';
+import type { Client, ClientFormValues, ClientStatus } from '@/features/clients/schemas/client';
 import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
 
 const COLLECTION = 'clients';
@@ -121,6 +121,15 @@ export async function updateClient(id: string, data: ClientFormValues): Promise<
   const uid = await requireUid();
   await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
     ...data,
+    updatedAt: serverTimestamp(),
+    updatedBy: uid
+  });
+}
+
+export async function updateClientStatus(id: string, status: ClientStatus): Promise<void> {
+  const uid = await requireUid();
+  await updateDoc(doc(getFirebaseDb(), COLLECTION, id), {
+    status,
     updatedAt: serverTimestamp(),
     updatedBy: uid
   });

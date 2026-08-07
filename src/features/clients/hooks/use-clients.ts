@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { clientService } from '@/features/clients/services/client-service';
-import type { ClientFormValues } from '@/features/clients/schemas/client';
+import type { ClientFormValues, ClientStatus } from '@/features/clients/schemas/client';
 import type { ClientsSearchParams } from '@/features/clients/lib/search-params';
 
 export const clientKeys = {
@@ -57,6 +57,20 @@ export function useUpdateClient(id: string) {
       toast.success('Client updated.');
     },
     onError: () => toast.error('Unable to update client.')
+  });
+}
+
+export function useUpdateClientStatus(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (status: ClientStatus) => clientService.updateStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: clientKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: clientKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: clientKeys.options() });
+      toast.success('Client status updated.');
+    },
+    onError: () => toast.error('Unable to update client status.')
   });
 }
 
