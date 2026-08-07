@@ -2,7 +2,6 @@
 
 import { DataTable } from '@/components/ui/table/data-table';
 import { DataTableToolbar } from '@/components/ui/table/data-table-toolbar';
-import { DataTableViewOptions } from '@/components/ui/table/data-table-view-options';
 import { useDataTable } from '@/hooks/use-data-table';
 import { invoiceColumns } from '@/features/invoices/components/invoice-table-columns';
 import { useInvoicesQuery } from '@/features/invoices/hooks/use-invoices';
@@ -22,9 +21,7 @@ export function InvoicesTable() {
 
   return (
     <DataTable table={table}>
-      <DataTableToolbar table={table}>
-        <DataTableViewOptions table={table} />
-      </DataTableToolbar>
+      <DataTableToolbar table={table} />
     </DataTable>
   );
 }

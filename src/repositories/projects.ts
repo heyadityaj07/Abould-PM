@@ -103,6 +103,14 @@ export async function getProjectOptions(clientId: string): Promise<ProjectOption
     .toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
+// Unpaginated read for aggregation (Dashboard). Same small-dataset
+// tradeoff as the paginated list above.
+export async function getAllProjects(): Promise<Project[]> {
+  await waitForAuthReady();
+  const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
+  return snapshot.docs.map(fromSnapshot);
+}
+
 export async function getProject(id: string): Promise<Project | null> {
   await waitForAuthReady();
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));

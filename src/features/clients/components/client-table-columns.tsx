@@ -56,10 +56,6 @@ export const clientColumns: ColumnDef<Client>[] = [
     header: ({ column }) => <DataTableColumnHeader column={column} title='Email' />
   },
   {
-    accessorKey: 'preferredCurrency',
-    header: ({ column }) => <DataTableColumnHeader column={column} title='Currency' />
-  },
-  {
     accessorKey: 'status',
     header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
     cell: ({ row }) => {

@@ -31,7 +31,6 @@ function fromSnapshot(snapshot: QueryDocumentSnapshot<DocumentData>): Client {
     phone: data.phone,
     billingAddress: data.billingAddress,
     taxId: data.taxId,
-    preferredCurrency: data.preferredCurrency,
     notes: data.notes,
     status: data.status,
     createdAt: toIso(data.createdAt),

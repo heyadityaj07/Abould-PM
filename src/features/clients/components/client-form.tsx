@@ -14,7 +14,6 @@ const emptyValues: ClientFormValues = {
   phone: '',
   billingAddress: '',
   taxId: '',
-  preferredCurrency: '',
   notes: ''
 };
 
@@ -44,12 +43,6 @@ export function ClientFormFields({ form }: { form: ReturnType<typeof useClientFo
         <FormTextField name='companyName' label='Company name' required />
         <FormTextField name='email' label='Email' type='email' required />
         <FormTextField name='phone' label='Phone' />
-        <FormTextField
-          name='preferredCurrency'
-          label='Preferred currency'
-          placeholder='USD'
-          required
-        />
         <FormTextField name='taxId' label='Tax ID' />
         <FormTextareaField name='billingAddress' label='Billing address' />
         <FormTextareaField name='notes' label='Internal notes' />

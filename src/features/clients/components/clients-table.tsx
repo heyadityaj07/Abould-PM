@@ -2,7 +2,6 @@
 
 import { DataTable } from '@/components/ui/table/data-table';
 import { DataTableToolbar } from '@/components/ui/table/data-table-toolbar';
-import { DataTableViewOptions } from '@/components/ui/table/data-table-view-options';
 import { useDataTable } from '@/hooks/use-data-table';
 import { clientColumns } from '@/features/clients/components/client-table-columns';
 import { useClientsQuery } from '@/features/clients/hooks/use-clients';
@@ -22,9 +21,7 @@ export function ClientsTable() {
 
   return (
     <DataTable table={table}>
-      <DataTableToolbar table={table}>
-        <DataTableViewOptions table={table} />
-      </DataTableToolbar>
+      <DataTableToolbar table={table} />
     </DataTable>
   );
 }

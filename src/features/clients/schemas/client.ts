@@ -10,7 +10,6 @@ export const clientFormSchema = z.object({
   phone: z.string().optional(),
   billingAddress: z.string().optional(),
   taxId: z.string().optional(),
-  preferredCurrency: z.string().regex(/^[A-Z]{3}$/, 'Use a 3-letter currency code, e.g. USD'),
   notes: z.string().optional()
 });
 

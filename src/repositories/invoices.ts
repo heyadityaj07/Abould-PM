@@ -91,6 +91,14 @@ export async function getInvoices(params: InvoicesSearchParams): Promise<Paginat
   return { data, pageCount };
 }
 
+// Unpaginated read for aggregation (Dashboard). Same small-dataset
+// tradeoff as the paginated list above.
+export async function getAllInvoices(): Promise<Invoice[]> {
+  await waitForAuthReady();
+  const snapshot = await getDocs(collection(getFirebaseDb(), COLLECTION));
+  return snapshot.docs.map(fromSnapshot);
+}
+
 export async function getInvoice(id: string): Promise<Invoice | null> {
   await waitForAuthReady();
   const snapshot = await getDoc(doc(getFirebaseDb(), COLLECTION, id));
